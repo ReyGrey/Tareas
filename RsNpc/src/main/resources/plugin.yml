@@ -1,0 +1,18 @@
+name: RsNpc
+version: '${project.version}'
+main: dev.rsnpc.RsNpcPlugin
+api-version: '1.21'
+author: xviolin
+depend:
+  - packetevents
+softdepend:
+  - PlaceholderAPI
+
+commands:
+  rsnpc:
+    aliases: [rnpc, npc]
+    permission: rsnpc.admin
+
+permissions:
+  rsnpc.admin:
+    default: op

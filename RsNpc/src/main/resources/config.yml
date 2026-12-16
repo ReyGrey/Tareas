@@ -1,0 +1,29 @@
+mineskin:
+  api-key: ""
+  user-agent: "RsNpc/1.0"
+  visibility: "unlisted"
+  request-timeout-seconds: 45
+  max-job-polls: 60
+  poll-interval-ms: 1500
+
+animation:
+  sample-interval-ticks: 2
+  precompute-animations: true
+  default-view-distance: 48.0
+
+baking:
+  solid-color-block-display: false
+  solid-color-tolerance: 10.0
+  auto-bake-on-start: true
+
+heads:
+  send-signature: true
+
+cache:
+  clean-unused-on-reload: false
+
+hologram:
+  update-interval-ticks: 20
+
+interaction:
+  click-cooldown-ms: 150
