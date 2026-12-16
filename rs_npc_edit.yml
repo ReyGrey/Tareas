@@ -1,0 +1,148 @@
+type: inventory
+title: '<dark_gray>  <st>  </st>ʚ RS NPC EDIT <dark_gray>ɞ<st>  </st> '
+rows: 5
+command: rsnpcedit
+aliases:
+  - rsnpc
+  - npcedit
+inventory-lock: true
+open:
+  commands:
+    - '[sound] block.bamboo_wood_trapdoor.close'
+
+layout:
+  0:
+    - decor
+  1:
+    - decor
+  2:
+    - decor
+  3:
+    - decor
+  4:
+    - decor
+  5:
+    - decor
+  6:
+    - decor
+  7:
+    - decor
+  8:
+    - decor
+  9:
+    - decor
+  17:
+    - decor
+  18:
+    - decor
+  20:
+    - npcs
+  22:
+    - anims
+  24:
+    - crear
+  26:
+    - decor
+  27:
+    - decor
+  35:
+    - decor
+  36:
+    - decor
+  37:
+    - bake
+  38:
+    - reload
+  39:
+    - decor
+  40:
+    - cerrar
+  41:
+    - decor
+  42:
+    - info
+  43:
+    - decor
+  44:
+    - decor
+
+items:
+  decor:
+    material: 'YELLOW_STAINED_GLASS_PANE'
+    name: '<gradient:#FFBB32:#FFD85A:#FFBB32> @ RS NPC EDIT </gradient>'
+
+  npcs:
+    material: 'ARMOR_STAND'
+    name: '<#FF9A3C> <st>  </st>ʚ <white>Todos los <gradient:#FF9A3C:#FFD85A:#FF9A3C><b>NPC</b></gradient> '
+    lore:
+      - '<dark_gray>  @ RS NPC EDIT '
+      - ''
+      - '<white>  NPC registrados <#FF9A3C>2 '
+      - '<white>  Click para ver y editar '
+    left-click:
+      commands:
+        - '[sound] block.lever.click'
+        - '[open] rs_npc_list_1'
+
+  anims:
+    material: 'JUKEBOX'
+    name: '<#FF6262> <st>  </st>ʚ <white>Todas las <gradient:#FF6262:#FF9D9D:#FF6262><b>ANIMACIONES</b></gradient> '
+    lore:
+      - '<dark_gray>  @ RS NPC EDIT '
+      - ''
+      - '<white>  Modelos <#FF6262>1<white>  Animaciones <#FF6262>2 '
+      - '<white>  Click para explorar '
+    left-click:
+      commands:
+        - '[sound] block.lever.click'
+        - '[open] rs_anim_all_1'
+
+  crear:
+    material: 'EMERALD'
+    name: '<gradient:#7EFF62:#9EFF9D:#7EFF62> Crear NPC '
+    lore:
+      - '<#9EFF9D> <st>  </st>ʚ <white>Click para ver cómo crear '
+    left-click:
+      commands:
+        - '[sound] block.lever.click'
+        - '[open] rs_npc_create'
+
+  bake:
+    material: 'ANVIL'
+    name: '<gradient:#FFBB32:#FFD85A:#FFBB32> Bake de modelos '
+    lore:
+      - '<#FFD85A> <st>  </st>ʚ <white>Click para hacer bake de todos '
+    left-click:
+      commands:
+        - '[sound] block.lever.click'
+        - '[player] npc bake all'
+        - '[close]'
+
+  reload:
+    material: 'COMPARATOR'
+    name: '<gradient:#68AFFF:#99C9FF:#68AFFF> Recargar plugin '
+    lore:
+      - '<#7294DE> <st>  </st>ʚ <white>/hellnapc reload '
+    left-click:
+      commands:
+        - '[sound] block.lever.click'
+        - '[player] hellnapc reload'
+        - '[close]'
+
+  cerrar:
+    material: 'SPRUCE_DOOR'
+    name: '<#FF6262> <st>  </st>ʚ Cerrar Inventario ɞ<st>  </st> '
+    left-click:
+      commands:
+        - '[close]'
+        - '[sound] block.lever.click'
+
+  info:
+    material: '[head] %player_name%'
+    name: '<gradient:#68AFFF:#99C9FF:#68AFFF> Tu información </gradient>'
+    lore:
+      - '<#7294DE> <st>  </st>ʚ <white>Jugador <#7294DE>%player_name% '
+      - '<#7294DE> <st>  </st>ʚ <white>Ping <#7294DE>%player_ping%ms '
+    left-click:
+      commands:
+        - '[sound] block.lever.click'
