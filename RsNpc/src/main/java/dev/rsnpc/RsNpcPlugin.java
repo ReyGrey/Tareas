@@ -6,6 +6,9 @@ import dev.rsnpc.bake.BakedModel;
 import dev.rsnpc.bake.MineSkinClient;
 import dev.rsnpc.bake.SkinCache;
 import dev.rsnpc.config.PluginConfig;
+import dev.rsnpc.gui.ChatPrompt;
+import dev.rsnpc.gui.MainMenu;
+import dev.rsnpc.gui.MenuListener;
 import dev.rsnpc.model.ModelRegistry;
 import dev.rsnpc.npc.NpcInstance;
 import dev.rsnpc.npc.NpcInteractListener;
@@ -37,6 +40,7 @@ public final class RsNpcPlugin extends JavaPlugin implements TabCompleter {
     private NpcManager npcManager;
     private AnimationTicker animationTicker;
     private NpcInteractListener interactListener;
+    private ChatPrompt chatPrompt;
 
     public void onEnable() {
         if (this.getServer().getPluginManager().getPlugin("packetevents") == null) {
@@ -54,6 +58,9 @@ public final class RsNpcPlugin extends JavaPlugin implements TabCompleter {
             this.interactListener = new NpcInteractListener(this, this.pluginConfig, this.npcManager);
             PacketEvents.getAPI().getEventManager().registerListener(this.interactListener);
             this.getServer().getPluginManager().registerEvents(this.interactListener, this);
+            this.chatPrompt = new ChatPrompt(this);
+            this.getServer().getPluginManager().registerEvents(this.chatPrompt, this);
+            this.getServer().getPluginManager().registerEvents(new MenuListener(this), this);
             this.modelRegistry.loadAllFromDisk();
             this.npcManager.loadAll();
             this.animationTicker = new AnimationTicker(this, this.pluginConfig, this.npcManager);
@@ -114,6 +121,10 @@ public final class RsNpcPlugin extends JavaPlugin implements TabCompleter {
     }
 
     public void onDisable() {
+        if (this.chatPrompt != null) {
+            this.chatPrompt.cancelAll();
+        }
+
         this.getServer().getMessenger().unregisterOutgoingPluginChannel(this);
         if (this.animationTicker != null) {
             this.animationTicker.stop();
@@ -135,9 +146,13 @@ public final class RsNpcPlugin extends JavaPlugin implements TabCompleter {
     }
 
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        if (args.length == 0 && sender instanceof Player && sender.hasPermission("rsnpc.admin")) {
+            return this.onCommand(sender, command, label, new String[]{"gui"});
+        }
+
         if (args.length == 0 || args[0].equalsIgnoreCase("help")) {
             sender.sendMessage(
-                "§6RsNpc §7commands: §e/npc create <id> <player|model> [modelo] [displayname|@none], displayname <id> <nombre|@none>, teleport <id>, move_here <id>, center <id>, turn_to_player <id> [radio|off], bake <modelo|all>, list, skin, action, scale, remove"
+                "§6RsNpc §7commands: §e/npc gui, create <id> <player|model> [modelo] [displayname|@none], displayname <id> <nombre|@none>, teleport <id>, move_here <id>, center <id>, turn_to_player <id> [radio|off], bake <modelo|all>, list, skin, action, scale, remove"
             );
             return true;
         }
@@ -149,6 +164,14 @@ public final class RsNpcPlugin extends JavaPlugin implements TabCompleter {
 
         try {
             switch (args[0].toLowerCase(Locale.ROOT)) {
+                case "gui":
+                case "menu":
+                    if (sender instanceof Player player) {
+                        new MainMenu(this, player).open();
+                    } else {
+                        sender.sendMessage("§cEste comando requiere un jugador.");
+                    }
+                    break;
                 case "models":
                     sender.sendMessage("§eModelos: §f" + String.join(", ", this.modelRegistry.listModelFiles()));
                     break;
@@ -778,6 +801,23 @@ public final class RsNpcPlugin extends JavaPlugin implements TabCompleter {
         return true;
     }
 
+    /** Ejecuta un subcomando de /rsnpc como si lo hubiera escrito el jugador (lo usan los menús). */
+    public void runSubcommand(CommandSender sender, String... args) {
+        this.onCommand(sender, this.getCommand("rsnpc"), "rsnpc", args);
+    }
+
+    public NpcManager getNpcManager() {
+        return this.npcManager;
+    }
+
+    public ModelRegistry getModelRegistry() {
+        return this.modelRegistry;
+    }
+
+    public ChatPrompt getChatPrompt() {
+        return this.chatPrompt;
+    }
+
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         if (!sender.hasPermission("rsnpc.admin")) {
             return List.of();
@@ -793,6 +833,7 @@ public final class RsNpcPlugin extends JavaPlugin implements TabCompleter {
                     "create",
                     "displayname",
                     "equipment",
+                    "gui",
                     "help",
                     "info",
                     "list",

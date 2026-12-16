@@ -1,0 +1,69 @@
+package dev.rsnpc.gui;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.TextDecoration;
+import net.kyori.adventure.text.minimessage.MiniMessage;
+import org.bukkit.Bukkit;
+import org.bukkit.Material;
+import org.bukkit.inventory.ItemFlag;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.inventory.meta.SkullMeta;
+
+/** Construye los ítems de los menús. Los textos usan MiniMessage. */
+public final class Items {
+    private static final MiniMessage MM = MiniMessage.miniMessage();
+
+    private Items() {
+    }
+
+    public static Component text(String miniMessage) {
+        return MM.deserialize(miniMessage).decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE);
+    }
+
+    /** Escapa texto que viene de datos (ids, nombres) para que no se interprete como MiniMessage. */
+    public static String esc(String raw) {
+        return raw == null ? "" : MM.escapeTags(raw);
+    }
+
+    public static ItemStack item(Material material, String name, String... lore) {
+        return item(material, name, Arrays.asList(lore));
+    }
+
+    public static ItemStack item(Material material, String name, List<String> lore) {
+        ItemStack stack = new ItemStack(material);
+        ItemMeta meta = stack.getItemMeta();
+        meta.displayName(text(name));
+        List<Component> lines = new ArrayList<>(lore.size());
+        for (String line : lore) {
+            lines.add(text(line));
+        }
+        meta.lore(lines);
+        meta.addItemFlags(ItemFlag.values());
+        stack.setItemMeta(meta);
+        return stack;
+    }
+
+    public static ItemStack head(String ownerName, String name, List<String> lore) {
+        ItemStack stack = item(Material.PLAYER_HEAD, name, lore);
+        if (ownerName != null && !ownerName.isBlank() && stack.getItemMeta() instanceof SkullMeta skull) {
+            skull.setPlayerProfile(Bukkit.createProfile(ownerName));
+            stack.setItemMeta(skull);
+        }
+        return stack;
+    }
+
+    public static ItemStack glow(ItemStack stack, boolean glowing) {
+        ItemMeta meta = stack.getItemMeta();
+        meta.setEnchantmentGlintOverride(glowing ? Boolean.TRUE : null);
+        stack.setItemMeta(meta);
+        return stack;
+    }
+
+    public static ItemStack filler() {
+        return item(Material.GRAY_STAINED_GLASS_PANE, " ");
+    }
+}
