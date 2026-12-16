@@ -1,8 +1,8 @@
 package dev.rsnpc.gui;
 
 import dev.rsnpc.RsNpcPlugin;
+import dev.rsnpc.config.Style;
 import dev.rsnpc.npc.NpcInstance;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import org.bukkit.Material;
@@ -12,6 +12,7 @@ import org.bukkit.inventory.meta.ItemMeta;
 
 /** Equipo de un NPC de jugador: se pone el objeto que tengas en la mano. */
 public final class EquipmentMenu extends Menu {
+    static final String SECTION = "EQUIPO";
     private static final String[][] SLOTS = {
         {"head", "Cabeza", "LEATHER_HELMET"},
         {"chest", "Pecho", "LEATHER_CHESTPLATE"},
@@ -20,6 +21,7 @@ public final class EquipmentMenu extends Menu {
         {"main_hand", "Mano principal", "WOODEN_SWORD"},
         {"off_hand", "Mano secundaria", "SHIELD"},
     };
+    private static final int[] POSITIONS = {10, 11, 12, 13, 15, 16};
     private final String id;
     private final NpcMenu parent;
 
@@ -31,12 +33,12 @@ public final class EquipmentMenu extends Menu {
 
     @Override
     protected int rows() {
-        return 3;
+        return 4;
     }
 
     @Override
-    protected String title() {
-        return "<dark_gray>Equipo » <gold>" + Items.esc(this.id);
+    protected String section() {
+        return SECTION;
     }
 
     @Override
@@ -47,27 +49,28 @@ public final class EquipmentMenu extends Menu {
             return;
         }
 
+        this.frame();
         Map<String, ItemStack> equipment = npc.getEquipmentSnapshot();
         for (int i = 0; i < SLOTS.length; i++) {
             String slot = SLOTS[i][0];
             ItemStack current = equipment.get(slot);
-            List<String> lore = new ArrayList<>();
-            lore.add("<gray>Actual: <white>" + (current == null ? "<dark_gray>vacío" : current.getType().getKey().getKey()));
-            lore.add("");
-            lore.add("<yellow>Clic</yellow> <gray>poner el objeto de tu mano");
-            lore.add("<yellow>Clic derecho</yellow> <gray>quitar");
+            String name = Style.name(Style.ORANGE, Style.ORANGE_L, null, SLOTS[i][1], "");
+            List<String> lore = Items.lore(SECTION,
+                Style.stat("Actual", Style.ORANGE, current == null ? "<dark_gray>vacío" : current.getType().getKey().getKey()),
+                Style.click(Style.ORANGE, "Click para poner el objeto de tu mano"),
+                Style.click(Style.ORANGE, "Click derecho para quitarlo"));
             ItemStack icon;
             if (current != null) {
                 icon = current.clone();
                 icon.setAmount(1);
                 ItemMeta meta = icon.getItemMeta();
-                meta.displayName(Items.text("<yellow>" + SLOTS[i][1]));
+                meta.displayName(Items.text(name));
                 meta.lore(lore.stream().map(Items::text).toList());
                 icon.setItemMeta(meta);
             } else {
-                icon = Items.item(Material.valueOf(SLOTS[i][2]), "<gray>" + SLOTS[i][1], lore);
+                icon = Items.item(Material.valueOf(SLOTS[i][2]), name, lore);
             }
-            this.set(10 + i + (i >= 4 ? 1 : 0), icon, e -> {
+            this.set(POSITIONS[i], icon, e -> {
                 if (e.isRightClick()) {
                     this.run("equipment", this.id, "clear", slot);
                 } else {
@@ -75,6 +78,7 @@ public final class EquipmentMenu extends Menu {
                 }
             });
         }
-        this.backButton(18, this.parent);
+        this.backButton(27, this.parent);
+        this.closeButton(35);
     }
 }

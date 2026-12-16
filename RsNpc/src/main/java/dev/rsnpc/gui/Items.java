@@ -1,5 +1,6 @@
 package dev.rsnpc.gui;
 
+import dev.rsnpc.config.Style;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -63,7 +64,17 @@ public final class Items {
         return stack;
     }
 
-    public static ItemStack filler() {
-        return item(Material.GRAY_STAINED_GLASS_PANE, " ");
+    /** Cristal amarillo de decoración: " @ RS NPC <sección> ". */
+    public static ItemStack decor(String section) {
+        return item(Material.YELLOW_STAINED_GLASS_PANE, Style.grad(Style.GOLD, Style.GOLD_L, " @ RS NPC " + section + " "));
+    }
+
+    /** Lista de lore que empieza con la cabecera "  @ RS NPC <sección>" y una línea en blanco. */
+    public static List<String> lore(String section, String... lines) {
+        List<String> lore = new ArrayList<>(lines.length + 2);
+        lore.add(Style.header(section));
+        lore.add("");
+        lore.addAll(Arrays.asList(lines));
+        return lore;
     }
 }

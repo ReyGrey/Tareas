@@ -47,6 +47,7 @@ public final class PluginConfig {
         this.sendHeadSignature = cfg.getBoolean("heads.send-signature", true);
         this.hologramUpdateIntervalTicks = Math.max(5, cfg.getInt("hologram.update-interval-ticks", 20));
         this.clickCooldownMs = Math.max(0L, cfg.getLong("interaction.click-cooldown-ms", 150L));
+        Style.setSpriteAtlas(cfg.getString("gui.sprite-atlas", "items"));
     }
 
     public void setMineSkinApiKey(String apiKey) {

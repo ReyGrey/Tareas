@@ -6,7 +6,7 @@ Autor: **Rias Dev**. Basado en el código de `hellNaPc-1.0.4.jar`, decompilado c
 
 ## Requisitos
 
-- Paper 1.21.x y Java 21
+- Paper 1.21.11 y Java 21 (la GUI usa la Dialog API y los sprites de texto; los jugadores necesitan cliente 1.21.9+)
 - [PacketEvents](https://modrinth.com/plugin/packetevents) 2.12+ (obligatorio)
 - PlaceholderAPI (opcional)
 - Una API key de [MineSkin](https://mineskin.org/)
@@ -29,20 +29,24 @@ El jar queda en `target/RsNpc-<versión>.jar`.
 
 ## GUI
 
-Requiere el permiso `rsnpc.admin`. Los botones ejecutan los mismos subcomandos de `/rsnpc`, así que validan y responden igual que si escribieras el comando. Cuando un botón necesita texto (un id, un nombre, una skin...), el menú se cierra y te lo pide por el chat; escribe `cancelar` para volver. La pregunta caduca al minuto.
+Requiere el permiso `rsnpc.admin`. Se abre con `/rsnpc` o `/rsnpc gui`. Los botones ejecutan los mismos subcomandos de `/rsnpc`, así que validan y responden igual que los comandos.
 
-- **Lista de NPCs** (paginada): clic para editar, shift + clic derecho para eliminar. Botones para crear NPC, ver modelos y recargar.
-- **Crear NPC**: escribe el id y elige *jugador* o *modelo* (si es modelo, eliges el `.bbmodel` de una lista). Se crea en tu posición.
+**Todo lo que se escribe usa la Dialog API de Paper**: crear NPC, nombre visible, id, skin, escala, radio de mirada, nuevas acciones y las confirmaciones de borrado se piden en un formulario (diálogo) con botones *Guardar* y *Cancelar*. *Cancelar* vuelve al menú; `Esc` cierra el diálogo sin cambios.
+
+**Diseño**: el de `rs_npc_edit.yml` (títulos `ʚ RS NPC … ɞ`, cristales amarillos `@ RS NPC`, degradados, sonidos de trampilla al abrir y de palanca al hacer clic). Menús, diálogos y mensajes del chat usan sprites de MiniMessage (`<sprite>` y `<head>`). Necesitan cliente 1.21.9 o superior; el atlas se cambia en `config.yml` → `gui.sprite-atlas` (`items` en 1.21.11+, `blocks` en 1.21.9-1.21.10).
+
+- **Inicio (RS NPC EDIT)**: distribución de `rs_npc_edit.yml`. Todos los NPC, todas las animaciones, crear NPC, bake de todos los modelos, recargar, cerrar y tu información (nombre y ping).
+- **Lista de NPCs**: paginada. Click para editar, shift + click derecho para eliminar (con confirmación).
+- **Crear NPC**: diálogo con id, tipo (jugador o cualquier modelo de `models/`) y nombre visible opcional. Se crea en tu posición.
+- **Todas las animaciones**: modelos con animaciones y, dentro de cada uno, sus animaciones. Click reproduce la animación en todos los NPC con ese modelo.
 - **Editor de NPC**:
-  - Ir al NPC, traerlo a tu posición, centrarlo en el bloque y hacer que te mire.
-  - Seguir con la mirada (off, 5, 10 o 20 bloques) y activar o quitar el brillo.
-  - Nombre visible, cambiar id y escala (clic +0.1, clic derecho -0.1, shift + clic para escribirla).
-  - Atributos: invisible, en llamas, silencioso; y en NPCs de jugador también en el suelo, temblando, pose y usar objeto.
-  - Acciones al hacer clic: añadir (`[clic] [tipo] [valor]`, por ejemplo `right message Hola`), subir, bajar, eliminar y borrar todas.
-  - NPC de jugador: skin y equipo (pone el objeto que tengas en la mano; clic derecho lo quita).
-  - NPC de modelo: animaciones (clic la pone como animación de reposo, clic derecho la reproduce una vez).
+  - Ir al NPC, traerlo, centrarlo y hacer que te mire.
+  - Seguir con la mirada (click: off, 5, 10, 20; click derecho: barra de 0 a 64) y brillo.
+  - Nombre visible, id y escala (click +0.1, click derecho -0.1, shift + click: barra de 0.1 a 10).
+  - Atributos, acciones (añadir con diálogo, subir, bajar, eliminar, borrar todas).
+  - NPC de jugador: skin y equipo (pone el objeto de tu mano; click derecho lo quita).
+  - NPC de modelo: animaciones (click: animación de reposo; click derecho: reproducir una vez).
   - Eliminar, con confirmación.
-- **Modelos**: estado de cada `.bbmodel` (listo, faltan texturas o con error) y botones para bakear uno o todos.
 
 ## Migrar desde hellNaPc
 

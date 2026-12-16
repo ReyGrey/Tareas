@@ -1,6 +1,7 @@
 package dev.rsnpc.gui;
 
 import dev.rsnpc.RsNpcPlugin;
+import dev.rsnpc.config.Style;
 import dev.rsnpc.npc.NpcInstance;
 import java.util.List;
 import java.util.Map;
@@ -9,6 +10,7 @@ import org.bukkit.entity.Player;
 
 /** Atributos del NPC. Los NPC de modelo solo admiten invisible, on_fire y silent. */
 public final class AttributesMenu extends Menu {
+    static final String SECTION = "ATRIBUTOS";
     private static final List<String> POSES = List.of("standing", "crouching", "sitting", "sleeping", "swimming");
     private static final List<String> USE_ITEM = List.of("none", "main_hand", "off_hand");
     private final String id;
@@ -22,12 +24,12 @@ public final class AttributesMenu extends Menu {
 
     @Override
     protected int rows() {
-        return 3;
+        return 4;
     }
 
     @Override
-    protected String title() {
-        return "<dark_gray>Atributos » <gold>" + Items.esc(this.id);
+    protected String section() {
+        return SECTION;
     }
 
     @Override
@@ -39,22 +41,26 @@ public final class AttributesMenu extends Menu {
         }
         Map<String, String> attrs = npc.getAttributes();
 
-        this.toggle(10, Material.GLASS, "Invisible", "invisible", attrs);
-        this.toggle(11, Material.BLAZE_POWDER, "En llamas", "on_fire", attrs);
-        this.toggle(12, Material.WHITE_WOOL, "Silencioso", "silent", attrs);
+        this.frame();
+        this.toggle(10, Material.GLASS, "glass_bottle", "Invisible", "invisible", attrs);
+        this.toggle(11, Material.BLAZE_POWDER, "blaze_powder", "En llamas", "on_fire", attrs);
+        this.toggle(12, Material.WHITE_WOOL, "feather", "Silencioso", "silent", attrs);
         if (npc.isPlayerNpc()) {
-            this.toggle(13, Material.GRASS_BLOCK, "En el suelo", "on_ground", attrs);
-            this.toggle(14, Material.POWDER_SNOW_BUCKET, "Temblando", "shaking", attrs);
+            this.toggle(13, Material.GRASS_BLOCK, "wheat_seeds", "En el suelo", "on_ground", attrs);
+            this.toggle(14, Material.POWDER_SNOW_BUCKET, "powder_snow_bucket", "Temblando", "shaking", attrs);
             this.cycle(15, Material.RED_BED, "Pose", "pose", POSES, attrs);
             this.cycle(16, Material.SHIELD, "Usar objeto", "use_item", USE_ITEM, attrs);
         }
-        this.backButton(18, this.parent);
+        this.backButton(27, this.parent);
+        this.closeButton(35);
     }
 
-    private void toggle(int slot, Material icon, String label, String attr, Map<String, String> attrs) {
+    private void toggle(int slot, Material icon, String sprite, String label, String attr, Map<String, String> attrs) {
         boolean on = Boolean.parseBoolean(attrs.getOrDefault(attr, "false"));
-        this.set(slot, Items.glow(Items.item(icon, "<yellow>" + label,
-            "<gray>Actual: " + (on ? "<green>sí" : "<red>no"), "", "<yellow>Clic</yellow> <gray>para alternar"), on),
+        this.set(slot, Items.glow(Items.item(icon, Style.name(Style.PURPLE, Style.PURPLE_L, Style.sprite(sprite), label, ""),
+            Items.lore(SECTION,
+                Style.stat("Actual", Style.PURPLE, on ? "<" + Style.GREEN + ">sí" : "<" + Style.RED + ">no"),
+                Style.click(Style.PURPLE, "Click para alternar"))), on),
             e -> this.run("attribute", this.id, "set", attr, String.valueOf(!on)));
     }
 
@@ -62,8 +68,10 @@ public final class AttributesMenu extends Menu {
         String current = attrs.getOrDefault(attr, values.get(0));
         int index = Math.max(0, values.indexOf(current));
         String next = values.get((index + 1) % values.size());
-        this.set(slot, Items.item(icon, "<yellow>" + label,
-            "<gray>Actual: <white>" + current, "", "<yellow>Clic</yellow> <gray>para cambiar a <white>" + next),
+        this.set(slot, Items.item(icon, Style.name(Style.PURPLE, Style.PURPLE_L, null, label, ""),
+            Items.lore(SECTION,
+                Style.stat("Actual", Style.PURPLE, Items.esc(current)),
+                Style.click(Style.PURPLE, "Click para cambiar a " + next))),
             e -> this.run("attribute", this.id, "set", attr, next));
     }
 }

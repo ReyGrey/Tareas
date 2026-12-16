@@ -5,9 +5,10 @@ import dev.rsnpc.anim.AnimationTicker;
 import dev.rsnpc.bake.BakedModel;
 import dev.rsnpc.bake.MineSkinClient;
 import dev.rsnpc.bake.SkinCache;
+import dev.rsnpc.config.Messages;
 import dev.rsnpc.config.PluginConfig;
-import dev.rsnpc.gui.ChatPrompt;
-import dev.rsnpc.gui.MainMenu;
+import dev.rsnpc.gui.Dialogs;
+import dev.rsnpc.gui.HomeMenu;
 import dev.rsnpc.gui.MenuListener;
 import dev.rsnpc.model.ModelRegistry;
 import dev.rsnpc.npc.NpcInstance;
@@ -40,7 +41,6 @@ public final class RsNpcPlugin extends JavaPlugin implements TabCompleter {
     private NpcManager npcManager;
     private AnimationTicker animationTicker;
     private NpcInteractListener interactListener;
-    private ChatPrompt chatPrompt;
 
     public void onEnable() {
         if (this.getServer().getPluginManager().getPlugin("packetevents") == null) {
@@ -58,8 +58,7 @@ public final class RsNpcPlugin extends JavaPlugin implements TabCompleter {
             this.interactListener = new NpcInteractListener(this, this.pluginConfig, this.npcManager);
             PacketEvents.getAPI().getEventManager().registerListener(this.interactListener);
             this.getServer().getPluginManager().registerEvents(this.interactListener, this);
-            this.chatPrompt = new ChatPrompt(this);
-            this.getServer().getPluginManager().registerEvents(this.chatPrompt, this);
+            Dialogs.init(this);
             this.getServer().getPluginManager().registerEvents(new MenuListener(this), this);
             this.modelRegistry.loadAllFromDisk();
             this.npcManager.loadAll();
@@ -121,10 +120,6 @@ public final class RsNpcPlugin extends JavaPlugin implements TabCompleter {
     }
 
     public void onDisable() {
-        if (this.chatPrompt != null) {
-            this.chatPrompt.cancelAll();
-        }
-
         this.getServer().getMessenger().unregisterOutgoingPluginChannel(this);
         if (this.animationTicker != null) {
             this.animationTicker.stop();
@@ -151,14 +146,14 @@ public final class RsNpcPlugin extends JavaPlugin implements TabCompleter {
         }
 
         if (args.length == 0 || args[0].equalsIgnoreCase("help")) {
-            sender.sendMessage(
+            Messages.legacy(sender, 
                 "§6RsNpc §7commands: §e/npc gui, create <id> <player|model> [modelo] [displayname|@none], displayname <id> <nombre|@none>, teleport <id>, move_here <id>, center <id>, turn_to_player <id> [radio|off], bake <modelo|all>, list, skin, action, scale, remove"
             );
             return true;
         }
 
         if (!sender.hasPermission("rsnpc.admin")) {
-            sender.sendMessage("§cNo tienes permiso para eso.");
+            Messages.legacy(sender, "§cNo tienes permiso para eso.");
             return true;
         }
 
@@ -167,33 +162,33 @@ public final class RsNpcPlugin extends JavaPlugin implements TabCompleter {
                 case "gui":
                 case "menu":
                     if (sender instanceof Player player) {
-                        new MainMenu(this, player).open();
+                        new HomeMenu(this, player).open();
                     } else {
-                        sender.sendMessage("§cEste comando requiere un jugador.");
+                        Messages.legacy(sender, "§cEste comando requiere un jugador.");
                     }
                     break;
                 case "models":
-                    sender.sendMessage("§eModelos: §f" + String.join(", ", this.modelRegistry.listModelFiles()));
+                    Messages.legacy(sender, "§eModelos: §f" + String.join(", ", this.modelRegistry.listModelFiles()));
                     break;
                 case "setkey":
                     if (args.length < 2) {
-                        sender.sendMessage("§cUso: /rsnpc setkey <key>");
+                        Messages.legacy(sender, "§cUso: /rsnpc setkey <key>");
                     } else {
                         this.pluginConfig.setMineSkinApiKey(args[1]);
-                        sender.sendMessage("§aClave de MineSkin guardada.");
+                        Messages.legacy(sender, "§aClave de MineSkin guardada.");
                     }
                     break;
                 case "bake":
                     if (args.length < 2) {
-                        sender.sendMessage("§cUso: /npc bake <modelo|all>");
+                        Messages.legacy(sender, "§cUso: /npc bake <modelo|all>");
                     } else {
                         String model = args[1];
                         if (model.equalsIgnoreCase("all")) {
                             List<String> models = this.modelRegistry.listModelFiles();
                             if (models.isEmpty()) {
-                                sender.sendMessage("§eNo hay archivos .bbmodel en la carpeta models.");
+                                Messages.legacy(sender, "§eNo hay archivos .bbmodel en la carpeta models.");
                             } else {
-                                sender.sendMessage("§eBakeando " + models.size() + " modelos. Las texturas ya guardadas se reutilizan...");
+                                Messages.legacy(sender, "§eBakeando " + models.size() + " modelos. Las texturas ya guardadas se reutilizan...");
                                 this.modelRegistry
                                     .bakeAllAndUploadAsync(name -> this.getLogger().info("[Bake] Procesando " + name + "..."))
                                     .whenComplete(
@@ -204,11 +199,11 @@ public final class RsNpcPlugin extends JavaPlugin implements TabCompleter {
                                                 () -> {
                                                     if (error != null) {
                                                         String message = rootMessage(error);
-                                                        sender.sendMessage("§cBake de todos los modelos falló: " + message);
+                                                        Messages.legacy(sender, "§cBake de todos los modelos falló: " + message);
                                                         this.getLogger().warning("Bake all failed: " + message);
                                                     } else {
                                                         this.npcManager.refreshAllModelNpcs();
-                                                        sender.sendMessage(
+                                                        Messages.legacy(sender, 
                                                             "§aBake terminado: "
                                                                 + progress.doneModels()
                                                                 + "/"
@@ -227,7 +222,7 @@ public final class RsNpcPlugin extends JavaPlugin implements TabCompleter {
                                     );
                             }
                         } else {
-                            sender.sendMessage("§eProcesando modelo " + model + "...");
+                            Messages.legacy(sender, "§eProcesando modelo " + model + "...");
                             this.modelRegistry
                                 .bakeAndUploadAsync(model, false, null, null)
                                 .whenComplete(
@@ -238,11 +233,11 @@ public final class RsNpcPlugin extends JavaPlugin implements TabCompleter {
                                             () -> {
                                                 if (error != null) {
                                                     String message = rootMessage(error);
-                                                    sender.sendMessage("§cBake falló: " + message);
+                                                    Messages.legacy(sender, "§cBake falló: " + message);
                                                     this.getLogger().warning("Bake failed: " + message);
                                                 } else {
                                                     this.npcManager.refreshModelNpcs(model);
-                                                    sender.sendMessage(
+                                                    Messages.legacy(sender, 
                                                         "§aBake terminado: "
                                                             + progress.done()
                                                             + "/"
@@ -274,13 +269,13 @@ public final class RsNpcPlugin extends JavaPlugin implements TabCompleter {
                                     this.npcManager.saveChanges();
                                 }
 
-                                sender.sendMessage("§aNPC Steve creado: " + args[1] + ". Cambia la skin con /npc skin " + args[1] + " <jugador>.");
+                                Messages.legacy(sender, "§aNPC Steve creado: " + args[1] + ". Cambia la skin con /npc skin " + args[1] + " <jugador>.");
                             } else if (!choice.equals("model") || args.length != 4 && args.length != 5) {
                                 if (!choice.equals("model") && !choice.equals("player") && args.length == 3) {
                                     this.npcManager.createNpc(args[1], args[2], player.getLocation());
-                                    sender.sendMessage("§aNPC con modelo creado: " + args[1]);
+                                    Messages.legacy(sender, "§aNPC con modelo creado: " + args[1]);
                                 } else {
-                                    sender.sendMessage("§cUso: /npc create <id> player | /npc create <id> model <modelo>");
+                                    Messages.legacy(sender, "§cUso: /npc create <id> player | /npc create <id> model <modelo>");
                                 }
                             } else {
                                 this.npcManager.createNpc(args[1], args[3], player.getLocation());
@@ -290,21 +285,21 @@ public final class RsNpcPlugin extends JavaPlugin implements TabCompleter {
                                     this.npcManager.saveChanges();
                                 }
 
-                                sender.sendMessage("§aNPC con modelo creado: " + args[1]);
+                                Messages.legacy(sender, "§aNPC con modelo creado: " + args[1]);
                             }
                         } else {
-                            sender.sendMessage("§cUso: /npc create <id> player [displayname] | /npc create <id> model <modelo> [displayname]");
+                            Messages.legacy(sender, "§cUso: /npc create <id> player [displayname] | /npc create <id> model <modelo> [displayname]");
                         }
                     } else {
-                        sender.sendMessage("§cEste comando requiere un jugador.");
+                        Messages.legacy(sender, "§cEste comando requiere un jugador.");
                     }
                     break;
                 case "list":
-                    sender.sendMessage("§eNPCs: §f" + String.join(", ", this.npcManager.getNpcIds()));
+                    Messages.legacy(sender, "§eNPCs: §f" + String.join(", ", this.npcManager.getNpcIds()));
                     break;
                 case "nearby":
                     if (sender instanceof Player player) {
-                        sender.sendMessage(
+                        Messages.legacy(sender, 
                             "§eNPCs cercanos: §f"
                                 + this.npcManager
                                     .getNpcs()
@@ -318,18 +313,18 @@ public final class RsNpcPlugin extends JavaPlugin implements TabCompleter {
                                     .collect(Collectors.joining(", "))
                         );
                     } else {
-                        sender.sendMessage("§cEste comando requiere un jugador.");
+                        Messages.legacy(sender, "§cEste comando requiere un jugador.");
                     }
                     break;
                 case "info":
                     if (args.length < 2) {
-                        sender.sendMessage("§cUso: /npc info <id>");
+                        Messages.legacy(sender, "§cUso: /npc info <id>");
                     } else {
                         NpcInstance npc = this.npcManager.getNpc(args[1]);
                         if (npc == null) {
-                            sender.sendMessage("§cNo existe ese NPC.");
+                            Messages.legacy(sender, "§cNo existe ese NPC.");
                         } else {
-                            sender.sendMessage(
+                            Messages.legacy(sender, 
                                 "§6NPC §e"
                                     + npc.getId()
                                     + " §7| tipo: "
@@ -346,34 +341,34 @@ public final class RsNpcPlugin extends JavaPlugin implements TabCompleter {
                 case "animations":
                 case "anims":
                     if (args.length < 2) {
-                        sender.sendMessage("§cUso: /npc animations <id>");
+                        Messages.legacy(sender, "§cUso: /npc animations <id>");
                     } else {
                         NpcInstance npc = this.npcManager.getNpc(args[1]);
                         if (npc == null) {
-                            sender.sendMessage("§cNo existe ese NPC.");
+                            Messages.legacy(sender, "§cNo existe ese NPC.");
                         } else if (!npc.isPlayerNpc() && !npc.getAnimationNames().isEmpty()) {
-                            sender.sendMessage("§eAnimaciones de " + npc.getId() + ": §f" + String.join(", ", npc.getAnimationNames()));
+                            Messages.legacy(sender, "§eAnimaciones de " + npc.getId() + ": §f" + String.join(", ", npc.getAnimationNames()));
                         } else {
-                            sender.sendMessage("§7Este NPC no tiene animaciones Blockbench.");
+                            Messages.legacy(sender, "§7Este NPC no tiene animaciones Blockbench.");
                         }
                     }
                     break;
                 case "attribute":
                     if (args.length < 3) {
-                        sender.sendMessage("§cUso: /npc attribute <id> <list|set>");
+                        Messages.legacy(sender, "§cUso: /npc attribute <id> <list|set>");
                     } else {
                         NpcInstance npc = this.npcManager.getNpc(args[1]);
                         if (npc == null) {
-                            sender.sendMessage("§cNo existe ese NPC.");
+                            Messages.legacy(sender, "§cNo existe ese NPC.");
                         } else if (args[2].equalsIgnoreCase("list")) {
                             Map<String, String> listed = npc.getAttributes();
                             if (!npc.isPlayerNpc()) {
                                 listed.entrySet()
                                     .stream()
                                     .filter(e -> List.of("invisible", "on_fire", "silent").contains(e.getKey()))
-                                    .forEach(e -> sender.sendMessage("§e" + e.getKey() + ": §f" + e.getValue()));
+                                    .forEach(e -> Messages.legacy(sender, "§e" + e.getKey() + ": §f" + e.getValue()));
                             } else {
-                                listed.forEach((name, valuex) -> sender.sendMessage("§e" + name + ": §f" + valuex));
+                                listed.forEach((name, valuex) -> Messages.legacy(sender, "§e" + name + ": §f" + valuex));
                             }
                         } else if (args[2].equalsIgnoreCase("set") && args.length >= 5) {
                             String attribute = args[3].toLowerCase(Locale.ROOT);
@@ -404,21 +399,21 @@ public final class RsNpcPlugin extends JavaPlugin implements TabCompleter {
 
                             npc.setAttribute(attribute, value);
                             this.npcManager.saveChanges();
-                            sender.sendMessage("§aAtributo " + attribute + " = " + value + ".");
+                            Messages.legacy(sender, "§aAtributo " + attribute + " = " + value + ".");
                         } else {
-                            sender.sendMessage("§cUso: /npc attribute <id> set <atributo> <valor>");
+                            Messages.legacy(sender, "§cUso: /npc attribute <id> set <atributo> <valor>");
                         }
                     }
                     break;
                 case "equipment":
                     if (args.length < 3) {
-                        sender.sendMessage("§cUso: /npc equipment <id> <clear|list|set>");
+                        Messages.legacy(sender, "§cUso: /npc equipment <id> <clear|list|set>");
                     } else {
                         NpcInstance npc = this.npcManager.getNpc(args[1]);
                         if (npc == null) {
-                            sender.sendMessage("§cNo existe ese NPC.");
+                            Messages.legacy(sender, "§cNo existe ese NPC.");
                         } else if (!npc.isPlayerNpc()) {
-                            sender.sendMessage("§cEl equipo se puede configurar en NPCs tipo player.");
+                            Messages.legacy(sender, "§cEl equipo se puede configurar en NPCs tipo player.");
                         } else {
                             String operation = args[2].toLowerCase(Locale.ROOT);
                             if (operation.equals("list")) {
@@ -426,7 +421,7 @@ public final class RsNpcPlugin extends JavaPlugin implements TabCompleter {
 
                                 for (String slot : List.of("main_hand", "off_hand", "head", "chest", "legs", "feet")) {
                                     ItemStack item = items.get(slot);
-                                    sender.sendMessage("§e" + slot + ": §f" + (item == null ? "@none" : item.getType().getKey()));
+                                    Messages.legacy(sender, "§e" + slot + ": §f" + (item == null ? "@none" : item.getType().getKey()));
                                 }
                             } else if (operation.equals("clear")) {
                                 for (String slot : args.length >= 4
@@ -436,7 +431,7 @@ public final class RsNpcPlugin extends JavaPlugin implements TabCompleter {
                                 }
 
                                 this.npcManager.saveChanges();
-                                sender.sendMessage("§aEquipo limpiado.");
+                                Messages.legacy(sender, "§aEquipo limpiado.");
                             } else if (operation.equals("set") && args.length >= 5) {
                                 String slot = normalizeEquipmentSlot(args[3]);
                                 String itemArg = args[4];
@@ -464,45 +459,45 @@ public final class RsNpcPlugin extends JavaPlugin implements TabCompleter {
 
                                 npc.setEquipmentItem(slot, item);
                                 this.npcManager.saveChanges();
-                                sender.sendMessage("§aEquipo actualizado: " + slot + " = " + (item == null ? "@none" : item.getType().getKey()) + ".");
+                                Messages.legacy(sender, "§aEquipo actualizado: " + slot + " = " + (item == null ? "@none" : item.getType().getKey()) + ".");
                             } else {
-                                sender.sendMessage("§cUso: /npc equipment <id> set <ranura> <material|@hand|@none>");
+                                Messages.legacy(sender, "§cUso: /npc equipment <id> set <ranura> <material|@hand|@none>");
                             }
                         }
                     }
                     break;
                 case "displayname":
                     if (args.length < 3) {
-                        sender.sendMessage("§cUso: /npc displayname <id> <nombre...|@none>");
+                        Messages.legacy(sender, "§cUso: /npc displayname <id> <nombre...|@none>");
                     } else {
                         NpcInstance npc = this.npcManager.getNpc(args[1]);
                         if (npc == null) {
-                            sender.sendMessage("§cNo existe ese NPC.");
+                            Messages.legacy(sender, "§cNo existe ese NPC.");
                         } else {
                             npc.setDisplayName(String.join(" ", Arrays.copyOfRange(args, 2, args.length)));
                             this.npcManager.saveChanges();
-                            sender.sendMessage("§aNombre visible guardado como: " + npc.getDisplayName());
+                            Messages.legacy(sender, "§aNombre visible guardado como: " + npc.getDisplayName());
                         }
                     }
                     break;
                 case "rename":
                     if (args.length < 3) {
-                        sender.sendMessage("§cUso: /npc rename <id> <nuevo-id>");
+                        Messages.legacy(sender, "§cUso: /npc rename <id> <nuevo-id>");
                     } else {
-                        sender.sendMessage(this.npcManager.renameNpc(args[1], args[2]) ? "§aNPC renombrado." : "§cNo existe ese NPC.");
+                        Messages.legacy(sender, this.npcManager.renameNpc(args[1], args[2]) ? "§aNPC renombrado." : "§cNo existe ese NPC.");
                     }
                     break;
                 case "scale":
                     if (args.length < 3) {
-                        sender.sendMessage("§cUso: /npc scale <id> <factor>");
+                        Messages.legacy(sender, "§cUso: /npc scale <id> <factor>");
                     } else {
                         NpcInstance npc = this.npcManager.getNpc(args[1]);
                         if (npc == null) {
-                            sender.sendMessage("§cNo existe ese NPC.");
+                            Messages.legacy(sender, "§cNo existe ese NPC.");
                         } else {
                             npc.setScale(Float.parseFloat(args[2]));
                             this.npcManager.saveChanges();
-                            sender.sendMessage("§aEscala actualizada.");
+                            Messages.legacy(sender, "§aEscala actualizada.");
                         }
                     }
                     break;
@@ -510,49 +505,49 @@ public final class RsNpcPlugin extends JavaPlugin implements TabCompleter {
                 case "move_here":
                     if (sender instanceof Player player) {
                         if (args.length < 2) {
-                            sender.sendMessage("§cUso: /npc movehere <id>");
+                            Messages.legacy(sender, "§cUso: /npc movehere <id>");
                         } else {
                             NpcInstance npc = this.npcManager.getNpc(args[1]);
                             if (npc == null) {
-                                sender.sendMessage("§cNo existe ese NPC.");
+                                Messages.legacy(sender, "§cNo existe ese NPC.");
                             } else {
                                 npc.teleport(player.getLocation(), true);
                                 this.npcManager.saveChanges();
-                                sender.sendMessage("§aNPC movido a tu ubicación.");
+                                Messages.legacy(sender, "§aNPC movido a tu ubicación.");
                             }
                         }
                     } else {
-                        sender.sendMessage("§cEste comando requiere un jugador.");
+                        Messages.legacy(sender, "§cEste comando requiere un jugador.");
                     }
                     break;
                 case "teleport":
                     if (sender instanceof Player player) {
                         if (args.length < 2) {
-                            sender.sendMessage("§cUso: /npc teleport <id>");
+                            Messages.legacy(sender, "§cUso: /npc teleport <id>");
                         } else {
                             NpcInstance npc = this.npcManager.getNpc(args[1]);
                             if (npc == null) {
-                                sender.sendMessage("§cNo existe ese NPC.");
+                                Messages.legacy(sender, "§cNo existe ese NPC.");
                             } else if (npc.getLocation().getWorld() == null) {
-                                sender.sendMessage("§cEl mundo del NPC no está disponible.");
+                                Messages.legacy(sender, "§cEl mundo del NPC no está disponible.");
                             } else {
                                 player.teleport(npc.getLocation());
-                                sender.sendMessage("§aTe teletransportaste al NPC " + npc.getId() + ".");
+                                Messages.legacy(sender, "§aTe teletransportaste al NPC " + npc.getId() + ".");
                             }
                         }
                     } else {
-                        sender.sendMessage("§cEste comando requiere un jugador.");
+                        Messages.legacy(sender, "§cEste comando requiere un jugador.");
                     }
                     break;
                 case "move":
                 case "move_to":
                     if (sender instanceof Player player) {
                         if (args.length < 5) {
-                            sender.sendMessage("§cUso: /npc move <id> <x> <y> <z>");
+                            Messages.legacy(sender, "§cUso: /npc move <id> <x> <y> <z>");
                         } else {
                             NpcInstance npc = this.npcManager.getNpc(args[1]);
                             if (npc == null) {
-                                sender.sendMessage("§cNo existe ese NPC.");
+                                Messages.legacy(sender, "§cNo existe ese NPC.");
                             } else {
                                 Location loc = npc.getLocation();
                                 loc.setX(parseCoordinate(args[2], loc.getX()));
@@ -560,51 +555,51 @@ public final class RsNpcPlugin extends JavaPlugin implements TabCompleter {
                                 loc.setZ(parseCoordinate(args[4], loc.getZ()));
                                 npc.teleport(loc, false);
                                 this.npcManager.saveChanges();
-                                sender.sendMessage("§aNPC movido.");
+                                Messages.legacy(sender, "§aNPC movido.");
                             }
                         }
                     } else {
-                        sender.sendMessage("§cEste comando requiere un jugador.");
+                        Messages.legacy(sender, "§cEste comando requiere un jugador.");
                     }
                     break;
                 case "center":
                     if (args.length < 2) {
-                        sender.sendMessage("§cUso: /npc center <id>");
+                        Messages.legacy(sender, "§cUso: /npc center <id>");
                     } else {
                         NpcInstance npc = this.npcManager.getNpc(args[1]);
                         if (npc == null) {
-                            sender.sendMessage("§cNo existe ese NPC.");
+                            Messages.legacy(sender, "§cNo existe ese NPC.");
                         } else {
                             Location loc = npc.getLocation();
                             loc.setX(Math.floor(loc.getX()) + 0.5);
                             loc.setZ(Math.floor(loc.getZ()) + 0.5);
                             npc.teleport(loc, false);
                             this.npcManager.saveChanges();
-                            sender.sendMessage("§aNPC centrado en el bloque donde está.");
+                            Messages.legacy(sender, "§aNPC centrado en el bloque donde está.");
                         }
                     }
                     break;
                 case "rotate":
                     if (args.length < 3) {
-                        sender.sendMessage("§cUso: /npc rotate <id> <yaw>");
+                        Messages.legacy(sender, "§cUso: /npc rotate <id> <yaw>");
                     } else {
                         NpcInstance npc = this.npcManager.getNpc(args[1]);
                         if (npc == null) {
-                            sender.sendMessage("§cNo existe ese NPC.");
+                            Messages.legacy(sender, "§cNo existe ese NPC.");
                         } else {
                             npc.setYaw(Float.parseFloat(args[2]));
                             this.npcManager.saveChanges();
-                            sender.sendMessage("§aRotación actualizada.");
+                            Messages.legacy(sender, "§aRotación actualizada.");
                         }
                     }
                     break;
                 case "turn_to_player":
                     if (args.length < 2) {
-                        sender.sendMessage("§cUso: /npc turn_to_player <id> [radio|off]");
+                        Messages.legacy(sender, "§cUso: /npc turn_to_player <id> [radio|off]");
                     } else {
                         NpcInstance npc = this.npcManager.getNpc(args[1]);
                         if (npc == null) {
-                            sender.sendMessage("§cNo existe ese NPC.");
+                            Messages.legacy(sender, "§cNo existe ese NPC.");
                         } else {
                             double radius = 5.0;
                             if (args.length >= 3) {
@@ -622,7 +617,7 @@ public final class RsNpcPlugin extends JavaPlugin implements TabCompleter {
 
                             npc.setTurnToPlayerRadius(radius);
                             this.npcManager.saveChanges();
-                            sender.sendMessage(
+                            Messages.legacy(sender, 
                                 radius == 0.0 ? "§aSeguimiento de mirada desactivado." : "§aSeguimiento de mirada activado en " + radius + " bloques."
                             );
                         }
@@ -630,37 +625,37 @@ public final class RsNpcPlugin extends JavaPlugin implements TabCompleter {
                     break;
                 case "skin":
                     if (args.length < 3) {
-                        sender.sendMessage("§cUso: /npc skin <id> <nombre-de-jugador>");
+                        Messages.legacy(sender, "§cUso: /npc skin <id> <nombre-de-jugador>");
                     } else {
                         NpcInstance npc = this.npcManager.getNpc(args[1]);
                         if (npc == null) {
-                            sender.sendMessage("§cNo existe ese NPC.");
+                            Messages.legacy(sender, "§cNo existe ese NPC.");
                         } else {
                             this.npcManager
                                 .applySkinProfile(
-                                    npc, args[2], error -> sender.sendMessage(error == null ? "§aSkin actualizada desde " + args[2] + "." : "§c" + error)
+                                    npc, args[2], error -> Messages.legacy(sender, error == null ? "§aSkin actualizada desde " + args[2] + "." : "§c" + error)
                                 );
-                            sender.sendMessage("§eBuscando skin de " + args[2] + "...");
+                            Messages.legacy(sender, "§eBuscando skin de " + args[2] + "...");
                         }
                     }
                     break;
                 case "type":
                     if (args.length < 2) {
-                        sender.sendMessage("§cUso: /npc type <id>");
+                        Messages.legacy(sender, "§cUso: /npc type <id>");
                     } else {
                         NpcInstance npc = this.npcManager.getNpc(args[1]);
-                        sender.sendMessage(npc == null ? "§cNo existe ese NPC." : "§eTipo: §f" + (npc.isPlayerNpc() ? "player" : "blockbench"));
+                        Messages.legacy(sender, npc == null ? "§cNo existe ese NPC." : "§eTipo: §f" + (npc.isPlayerNpc() ? "player" : "blockbench"));
                     }
                     break;
                 case "action":
                     if (args.length < 3) {
-                        sender.sendMessage(
+                        Messages.legacy(sender, 
                             "§cUso: /npc action <id> <any_click|left_click|right_click> <add|list|clear|remove|set|add_before|add_after|move_up|move_down>"
                         );
                     } else {
                         NpcInstance npc = this.npcManager.getNpc(args[1]);
                         if (npc == null) {
-                            sender.sendMessage("§cNo existe ese NPC.");
+                            Messages.legacy(sender, "§cNo existe ese NPC.");
                         } else {
                             String filter = parseClickFilter(args[2]);
                             if (args.length < 5 || !args[3].equalsIgnoreCase("player") && !args[3].equalsIgnoreCase("console")) {
@@ -670,7 +665,7 @@ public final class RsNpcPlugin extends JavaPlugin implements TabCompleter {
                                         int before = npc.getActions().size();
                                         npc.getActions().removeIf(a -> actionMatchesFilter(a, filter));
                                         this.npcManager.saveChanges();
-                                        sender.sendMessage("§aSe quitaron " + (before - npc.getActions().size()) + " acciones.");
+                                        Messages.legacy(sender, "§aSe quitaron " + (before - npc.getActions().size()) + " acciones.");
                                     } else if (!operation.equals("remove") && !operation.equals("move_up") && !operation.equals("move_down")) {
                                         boolean indexed = operation.equals("set") || operation.equals("add_before") || operation.equals("add_after");
                                         if (!operation.equals("add") && !indexed) {
@@ -683,7 +678,7 @@ public final class RsNpcPlugin extends JavaPlugin implements TabCompleter {
                                         int typeAt = 4;
                                         if (indexed) {
                                             if (args.length < 6) {
-                                                sender.sendMessage("§cUso: /npc action <id> <click> " + operation + " <número> <tipo> <valor>");
+                                                Messages.legacy(sender, "§cUso: /npc action <id> <click> " + operation + " <número> <tipo> <valor>");
                                                 break;
                                             }
 
@@ -699,7 +694,7 @@ public final class RsNpcPlugin extends JavaPlugin implements TabCompleter {
                                         }
 
                                         if (args.length <= typeAt) {
-                                            sender.sendMessage(
+                                            Messages.legacy(sender, 
                                                 "§cTipos: player_command, console_command, message, play_animation, sound_action, send_to_server."
                                             );
                                         } else {
@@ -724,10 +719,10 @@ public final class RsNpcPlugin extends JavaPlugin implements TabCompleter {
                                             }
 
                                             this.npcManager.saveChanges();
-                                            sender.sendMessage("§aAcción guardada: " + raw);
+                                            Messages.legacy(sender, "§aAcción guardada: " + raw);
                                         }
                                     } else if (args.length < 5) {
-                                        sender.sendMessage("§cIndica el número de acción.");
+                                        Messages.legacy(sender, "§cIndica el número de acción.");
                                     } else {
                                         int index = Integer.parseInt(args[4]) - 1;
                                         if (index >= 0 && index < npc.getActions().size()) {
@@ -743,17 +738,17 @@ public final class RsNpcPlugin extends JavaPlugin implements TabCompleter {
                                             }
 
                                             this.npcManager.saveChanges();
-                                            sender.sendMessage("§aLista de acciones actualizada.");
+                                            Messages.legacy(sender, "§aLista de acciones actualizada.");
                                             break;
                                         }
 
                                         throw new IllegalArgumentException("Ese número de acción no existe.");
                                     }
                                 } else if (npc.getActions().isEmpty()) {
-                                    sender.sendMessage("§7Este NPC no tiene acciones.");
+                                    Messages.legacy(sender, "§7Este NPC no tiene acciones.");
                                 } else {
                                     for (int i = 0; i < npc.getActions().size(); i++) {
-                                        sender.sendMessage("§e" + (i + 1) + ". §f" + npc.getActions().get(i));
+                                        Messages.legacy(sender, "§e" + (i + 1) + ". §f" + npc.getActions().get(i));
                                     }
                                 }
                             } else {
@@ -761,7 +756,7 @@ public final class RsNpcPlugin extends JavaPlugin implements TabCompleter {
                                 String legacy = filter + ":" + executor + " " + String.join(" ", Arrays.copyOfRange(args, 4, args.length));
                                 npc.getActions().add(legacy);
                                 this.npcManager.saveChanges();
-                                sender.sendMessage("§aAcción agregada: " + legacy);
+                                Messages.legacy(sender, "§aAcción agregada: " + legacy);
                             }
                         }
                     }
@@ -769,9 +764,9 @@ public final class RsNpcPlugin extends JavaPlugin implements TabCompleter {
                 case "remove":
                 case "delete":
                     if (args.length < 2) {
-                        sender.sendMessage("§cUso: /rsnpc remove <id>");
+                        Messages.legacy(sender, "§cUso: /rsnpc remove <id>");
                     } else {
-                        sender.sendMessage(this.npcManager.deleteNpc(args[1]) ? "§aNPC eliminado." : "§cNo existe ese NPC.");
+                        Messages.legacy(sender, this.npcManager.deleteNpc(args[1]) ? "§aNPC eliminado." : "§cNo existe ese NPC.");
                     }
                     break;
                 case "reload":
@@ -780,21 +775,21 @@ public final class RsNpcPlugin extends JavaPlugin implements TabCompleter {
                     this.modelRegistry.loadAllFromDisk();
                     this.npcManager.reloadAllNpcs();
                     this.autoBakeMissingTextures();
-                    sender.sendMessage("§aRsNpc recargado.");
+                    Messages.legacy(sender, "§aRsNpc recargado.");
                     break;
                 case "cleancache":
                     int removed = this.modelRegistry.cleanUnusedCache();
-                    sender.sendMessage(
+                    Messages.legacy(sender, 
                         removed < 0
                             ? "§cNo se limpió: hay modelos .bbmodel que no cargaron. Arréglalos primero para no perder texturas."
                             : "§aCaché limpiada: " + removed + " texturas sin uso eliminadas."
                     );
                     break;
                 default:
-                    sender.sendMessage("§cSubcomando desconocido. Usa /rsnpc help.");
+                    Messages.legacy(sender, "§cSubcomando desconocido. Usa /rsnpc help.");
             }
         } catch (Exception ex) {
-            sender.sendMessage("§cError: " + rootMessage(ex));
+            Messages.legacy(sender, "§cError: " + rootMessage(ex));
             this.getLogger().warning("Command failed: " + rootMessage(ex));
         }
 
@@ -812,10 +807,6 @@ public final class RsNpcPlugin extends JavaPlugin implements TabCompleter {
 
     public ModelRegistry getModelRegistry() {
         return this.modelRegistry;
-    }
-
-    public ChatPrompt getChatPrompt() {
-        return this.chatPrompt;
     }
 
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
