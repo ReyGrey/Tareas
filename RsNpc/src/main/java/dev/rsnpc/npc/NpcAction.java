@@ -1,5 +1,9 @@
 package dev.rsnpc.npc;
 
+import io.papermc.paper.registry.RegistryAccess;
+import io.papermc.paper.registry.RegistryKey;
+import org.bukkit.NamespacedKey;
+import org.bukkit.Registry;
 import com.google.common.io.ByteArrayDataOutput;
 import com.google.common.io.ByteStreams;
 import dev.rsnpc.config.Messages;
@@ -101,13 +105,34 @@ public final class NpcAction {
             float vol = parts.length >= 2 ? parseFloatOr(parts[1], 1.0F) : 1.0F;
             float pitch = parts.length >= 3 ? parseFloatOr(parts[2], 1.0F) : 1.0F;
 
-            try {
-                Sound sound = Sound.valueOf(soundKey.toUpperCase(Locale.ROOT).replace('.', '_'));
-                player.playSound(player.getLocation(), sound, vol, pitch);
-            } catch (IllegalArgumentException ignored) {
-                player.playSound(player.getLocation(), soundKey.toLowerCase(Locale.ROOT), vol, pitch);
-            }
+            player.playSound(player.getLocation(), resolveSoundKey(soundKey), vol, pitch);
         }
+    }
+
+    /** Todas las claves de sonido del servidor (minecraft:entity.player.levelup, ...). */
+    public static java.util.List<String> soundKeys() {
+        Registry<Sound> sounds = RegistryAccess.registryAccess().getRegistry(RegistryKey.SOUND_EVENT);
+        return sounds.stream().map(sound -> sounds.getKeyOrThrow(sound).toString()).sorted().toList();
+    }
+
+    /**
+     * Acepta claves ("entity.player.levelup", "minecraft:...", sonidos de resource packs) y también
+     * el formato antiguo de enum ("ENTITY_PLAYER_LEVELUP"), que se busca en el registro de sonidos.
+     */
+    static String resolveSoundKey(String input) {
+        String lower = input.toLowerCase(Locale.ROOT);
+        if (lower.indexOf('.') >= 0 || lower.indexOf(':') >= 0) {
+            return lower;
+        }
+
+        Registry<Sound> sounds = RegistryAccess.registryAccess().getRegistry(RegistryKey.SOUND_EVENT);
+        String wanted = input.toUpperCase(Locale.ROOT);
+        return sounds.stream()
+            .map(sounds::getKeyOrThrow)
+            .filter(key -> key.getKey().toUpperCase(Locale.ROOT).replace('.', '_').equals(wanted))
+            .map(NamespacedKey::toString)
+            .findFirst()
+            .orElse(lower);
     }
 
     public static String applyPlaceholders(Player player, NpcInstance npc, String input) {

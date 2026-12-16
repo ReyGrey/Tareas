@@ -30,5 +30,5 @@ interaction:
 
 gui:
   # Atlas de los sprites que se muestran en menús, diálogos y chat.
-  # "items" para Minecraft 1.21.11 o superior; "blocks" para 1.21.9 y 1.21.10.
-  sprite-atlas: "items"
+  # "auto" elige según la versión: "blocks" en 1.21.9-1.21.10 y "items" desde 1.21.11.
+  sprite-atlas: "auto"

@@ -7,10 +7,12 @@ import dev.rsnpc.bake.MineSkinClient;
 import dev.rsnpc.bake.SkinCache;
 import dev.rsnpc.config.Messages;
 import dev.rsnpc.config.PluginConfig;
+import dev.rsnpc.config.ServerVersion;
 import dev.rsnpc.gui.Dialogs;
 import dev.rsnpc.gui.HomeMenu;
 import dev.rsnpc.gui.MenuListener;
 import dev.rsnpc.model.ModelRegistry;
+import dev.rsnpc.npc.NpcAction;
 import dev.rsnpc.npc.NpcInstance;
 import dev.rsnpc.npc.NpcInteractListener;
 import dev.rsnpc.npc.NpcManager;
@@ -47,6 +49,7 @@ public final class RsNpcPlugin extends JavaPlugin implements TabCompleter {
             this.getLogger().severe("PacketEvents is required. Install it before enabling RsNpc.");
             this.getServer().getPluginManager().disablePlugin(this);
         } else {
+            ServerVersion.warnIfUnsupported(this.getLogger());
             this.pluginConfig = new PluginConfig(this);
             BakedModel.setSendSignature(this.pluginConfig.isSendHeadSignature());
             this.skinCache = new SkinCache(this.getDataFolder(), this.getLogger());
@@ -965,7 +968,7 @@ public final class RsNpcPlugin extends JavaPlugin implements TabCompleter {
                         if (sub.equals("action") && args.length == 6 && args[3].equalsIgnoreCase("add") && args[4].equalsIgnoreCase("play_animation")) {
                             return filter(this.npcManager.getNpc(args[1]) != null ? this.npcManager.getNpc(args[1]).getAnimationNames() : List.of(), args[5]);
                         } else if (sub.equals("action") && args.length == 6 && args[3].equalsIgnoreCase("add") && args[4].equalsIgnoreCase("sound_action")) {
-                            return filter(Arrays.stream(Sound.values()).map(sound -> sound.getKey().toString()).toList(), args[5]);
+                            return filter(NpcAction.soundKeys(), args[5]);
                         } else if (sub.equals("action")
                             && args.length == 7
                             && List.of("set", "add_before", "add_after").contains(args[3].toLowerCase(Locale.ROOT))
@@ -975,7 +978,7 @@ public final class RsNpcPlugin extends JavaPlugin implements TabCompleter {
                             && args.length == 7
                             && List.of("set", "add_before", "add_after").contains(args[3].toLowerCase(Locale.ROOT))
                             && args[5].equalsIgnoreCase("sound_action")) {
-                            return filter(Arrays.stream(Sound.values()).map(sound -> sound.getKey().toString()).toList(), args[6]);
+                            return filter(NpcAction.soundKeys(), args[6]);
                         } else {
                             return sub.equals("skin") && args.length == 3
                                 ? filter(Bukkit.getOnlinePlayers().stream().<String>map(Player::getName).toList(), args[2])
