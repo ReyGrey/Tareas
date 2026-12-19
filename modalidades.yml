@@ -1,0 +1,129 @@
+type: inventory
+title: '<dark_gray>  <st>  </st>ʚ Seleccionar Modalidad <dark_gray>ɞ<st>  </st> '
+rows: 5
+command: modalidades
+aliases:
+  - selector
+inventory-lock: true
+open:
+  commands:
+    - '[sound] block.bamboo_wood_trapdoor.close'
+
+layout:
+  9:
+    - decor
+  12:
+    - survivalop
+  14:
+    - fullpvp
+  17:
+    - decor
+  18:
+    - decor
+  26:
+    - decor
+  37:
+    - tienda
+  38:
+    - volver
+  40:
+    - cerrar
+  42:
+    - info
+  43:
+    - discord
+
+items:
+  decor:
+    material: YELLOW_STAINED_GLASS_PANE
+    name: '<gradient:#FFBB32:#FFD85A:#FFBB32> @ Drakion Network </gradient>'
+
+  survivalop:
+    material: 'ORANGE_CANDLE'
+    name: '<#FF9A3C> <st>  </st>ʚ <white>Modalidad <gradient:#FF9A3C:#FFD85A:#FF9A3C><b>SURVIVAL OP</b></gradient> '
+    lore:
+      - '<dark_gray>  @ Drakion Network '
+      - ''
+      - '<white>  ¡Sobrevive con todo al máximo '
+      - '<white>  en una modalidad de supervivencia '
+      - '<white>  OP! '
+      - ''
+      - '<gradient:#FF9A3C:#FFD85A:#FF9A3C> ℹ Acerca de la modalidad '
+      - '<#FF9A3C> <st>  </st>ʚ <white>Conectados <#FF9A3C>x%bungee_survivalop% 🧍 '
+      - '<#FF9A3C> <st>  </st>ʚ <white>Versiones <gray>(1.17 - 26.x) '
+      - ''
+    left-click:
+      commands:
+        - '[msg] <#7EFF62><b>[!]</b><#9EFF9D> ¡Conectando a <white>Survival OP<#9EFF9D>!'
+        - '[sound] block.lever.click'
+        - '[server] survivalop'
+
+  fullpvp:
+    material: 'RED_CANDLE'
+    name: '<#FF6262> <st>  </st>ʚ <white>Modalidad <gradient:#FF6262:#FF9D9D:#FF6262><b>FULLPVP</b></gradient> '
+    lore:
+      - '<dark_gray>  @ Drakion Network '
+      - ''
+      - '<white>  ¡Pelea hombro a hombro con '
+      - '<white>  tus amigos y hazte con todos '
+      - '<white>  los tiers! '
+      - ''
+      - '<gradient:#FF6262:#FF9D9D:#FF6262> ℹ Acerca de la modalidad '
+      - '<#FF6262> <st>  </st>ʚ <white>Conectados <#FF6262>x%bungee_fullpvp% 🧍 '
+      - '<#FF6262> <st>  </st>ʚ <white>Versiones <gray>(1.17 - 26.x) '
+      - ''
+    left-click:
+      commands:
+        - '[msg] <#7EFF62><b>[!]</b><#9EFF9D> ¡Conectando a <white>FullPvp<#9EFF9D>!'
+        - '[sound] block.lever.click'
+        - '[server] fullpvp'
+
+  tienda:
+    material: BELL
+    name: '<gradient:#FFBB32:#FFD85A:#FFBB32> ¡Compra tus artículos! '
+    lore:
+      - '<#FFD85A> <st>  </st>ʚ <white>tienda.drakion.net '
+    left-click:
+      commands:
+        - '[msg] <dark_gray>[<#29C9E9>Drakion<dark_gray>] <white>Visita nuestra tienda oficial: <#29C9E9>https://tienda.drakion.net'
+        - '[close]'
+        - '[sound] entity.player.levelup'
+
+  volver:
+    material: ARROW
+    name: '<gradient:#68AFFF:#99C9FF:#68AFFF> Menú Principal </gradient>'
+    lore:
+      - '<#7294DE> <st>  </st>ʚ <white>Click para ir '
+    left-click:
+      commands:
+        - '[sound] block.lever.click'
+        - '[open] menu'
+
+  cerrar:
+    material: SPRUCE_DOOR
+    name: '<#FF6262> <st>  </st>ʚ Cerrar Inventario ɞ<st>  </st> '
+    left-click:
+      commands:
+        - '[close]'
+        - '[sound] block.lever.click'
+
+  info:
+    material: '[head] %player_name%'
+    name: '<gradient:#68AFFF:#99C9FF:#68AFFF> Tu información </gradient>'
+    lore:
+      - '<#7294DE> <st>  </st>ʚ <white>Jugador <#7294DE>%player_name% '
+      - '<#7294DE> <st>  </st>ʚ <white>Ping <#7294DE>%player_ping%ms '
+    left-click:
+      commands:
+        - '[sound] block.lever.click'
+
+  discord:
+    material: ALLAY_SPAWN_EGG
+    name: '<gradient:#7294DE:#68AFFF:#7294DE> ¡Informate de todo! '
+    lore:
+      - '<#7294DE> <st>  </st>ʚ <white>discord.drakion.net '
+    left-click:
+      commands:
+        - '[msg] <dark_gray>[<#29C9E9>Drakion<dark_gray>] <white>Nuestro Discord oficial: <#29C9E9>https://discord.drakion.net'
+        - '[close]'
+        - '[sound] entity.experience_orb.pickup'
