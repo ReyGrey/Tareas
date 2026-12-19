@@ -1,0 +1,34 @@
+mineskin:
+  api-key: ""
+  user-agent: "RsNpc/1.0"
+  visibility: "unlisted"
+  request-timeout-seconds: 45
+  max-job-polls: 60
+  poll-interval-ms: 1500
+
+animation:
+  sample-interval-ticks: 2
+  precompute-animations: true
+  default-view-distance: 48.0
+
+baking:
+  solid-color-block-display: false
+  solid-color-tolerance: 10.0
+  auto-bake-on-start: true
+
+heads:
+  send-signature: true
+
+cache:
+  clean-unused-on-reload: false
+
+hologram:
+  update-interval-ticks: 20
+
+interaction:
+  click-cooldown-ms: 150
+
+gui:
+  # Atlas de los sprites que se muestran en menús, diálogos y chat.
+  # "auto" elige según la versión: "blocks" en 1.21.9-1.21.10 y "items" desde 1.21.11.
+  sprite-atlas: "auto"
