@@ -6,7 +6,7 @@ Autor: **Rias Dev**. Basado en el código de `hellNaPc-1.0.4.jar`, decompilado c
 
 ## Requisitos
 
-- **Paper 1.21.9 a 26.3**, con **Java 25**. Paper 26.x ya exige Java 25; en 1.21.9-1.21.11 tienes que arrancar el servidor con Java 25 en lugar de Java 21.
+- **Paper 1.21.9 a 26.3**, con **Java 21 o superior**. El jar está compilado para Java 21, así que funciona en 1.21.9-1.21.11 con Java 21 y en 26.x con Java 25 (que es lo que exige Paper 26.x).
 - [PacketEvents](https://modrinth.com/plugin/packetevents) **2.15.1** (obligatorio; las versiones anteriores a 2.14.0 no soportan 26.3).
 - Los jugadores necesitan cliente 1.21.9 o superior para ver los sprites.
 - PlaceholderAPI (opcional)
@@ -14,7 +14,7 @@ Autor: **Rias Dev**. Basado en el código de `hellNaPc-1.0.4.jar`, decompilado c
 
 ## Compilar
 
-Con JDK 25:
+Con JDK 21 o superior (el perfil `paper-26.3` necesita JDK 25):
 
 ```bash
 mvn package
