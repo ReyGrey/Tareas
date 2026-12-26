@@ -1,0 +1,569 @@
+# ─────────────────────────────────────────────────────────────
+#  RsTexturs · 3 jefes listos para usar
+#
+#  Instalación:
+#    1. Copia este archivo a   plugins/RsTexturs/bosses/jefes.yml
+#    2. Copia los modelos a    plugins/RsTexturs/models/
+#         wizard-npc.bbmodel   lr_assassin.bbmodel   roman_soldier.bbmodel
+#    3. /rst boss reload       (o reinicia)  y  /rst bake all  si usas MineSkin
+#    4. /rst boss spawn mago_oscuro            (o desde el menú /rst > Jefes)
+#
+#  Tiempos en ticks (20 = 1 segundo). Textos en MiniMessage.
+# ─────────────────────────────────────────────────────────────
+
+# ═════════════════════════════════════════════════════════════
+#  MAGO OSCURO · lanzador de hechizos, castiga a distancia
+#  Modelo: wizard-npc (idle, walk, attack, cast, death)
+# ═════════════════════════════════════════════════════════════
+mago_oscuro:
+  display-name: '<gradient:#B57CFF:#D7B8FF:#B57CFF><b>Mago Oscuro</b></gradient>'
+  model: wizard-npc
+  model-scale: 1.0
+  hitbox-scale: 1.5          # el modelo mide ~2.9 bloques
+  entity: zombie
+  health: 450
+  damage: 7
+  armor: 4
+  speed: 0.23
+  follow-range: 40
+  knockback-resistance: 0.6
+  leash: 45
+  immune: [FALL, DROWNING, SUFFOCATION]
+
+  bossbar:
+    text: '%boss% <gray>• <white>%health%<gray>/%max_health% ❤ <dark_gray>[%phase%]'
+    color: PURPLE
+    style: NOTCHED_10
+    range: 48
+
+  hologram:
+    - '%boss%'
+    - '<#B57CFF>❤ <white>%health%<gray>/%max_health%'
+
+  animations:
+    idle: idle
+    walk: walk
+    attack: attack
+    death: death
+
+  spawn-message:
+    - '<#B57CFF> <st>  </st>ʚ <white>%boss% <white>despierta en <#D7B8FF>%x% %y% %z%<white>.'
+
+  phases:
+    - name: tormenta
+      health-below: 60
+      speed: 0.26
+      animation: cast
+      message:
+        - '<#B57CFF> <st>  </st>ʚ %boss%<white>: <#D7B8FF>"Sentid el poder de la tormenta."'
+    - name: ira
+      health-below: 25
+      damage: 11
+      speed: 0.30
+      animation: cast
+      message:
+        - '<#B57CFF> <st>  </st>ʚ %boss%<white>: <#D7B8FF>"¡Basta de juegos!"'
+
+  skills:
+    # Esfera teledirigida cada 4 s
+    - name: bola-arcana
+      trigger: timer
+      interval: 80
+      targeter: target
+      mechanics:
+        - type: animation
+          name: cast
+        - type: sound
+          sound: entity.evoker.cast_spell
+          targeter: self
+        - type: delay
+          ticks: 10
+        - type: shoot
+          projectile: shulker_bullet
+          speed: 0.8
+          damage: 6
+
+    # Desde la fase "tormenta": rayo sobre 2 jugadores al azar
+    - name: rayo
+      trigger: timer
+      interval: 220
+      phases: [tormenta, ira]
+      targeter: random
+      radius: 24
+      amount: 2
+      mechanics:
+        - type: actionbar
+          text: '<#D7B8FF>⚡ Un rayo te persigue...'
+        - type: sound
+          sound: entity.lightning_bolt.thunder
+          volume: 0.6
+        - type: delay
+          ticks: 20
+        - type: lightning
+          damage: 6
+
+    # Al recibir golpes: onda que empuja a los que están encima
+    - name: pulso-arcano
+      trigger: damaged
+      chance: 0.3
+      cooldown: 140
+      targeter: nearby
+      radius: 6
+      mechanics:
+        - type: particle
+          particle: end_rod
+          count: 60
+          spread: 2.5
+          targeter: self
+        - type: sound
+          sound: entity.evoker.cast_spell
+          targeter: self
+        - type: damage
+          amount: 5
+        - type: knockback
+          strength: 1.6
+          up: 0.5
+
+    # A veces se teletransporta detrás de quien le golpea
+    - name: escape
+      trigger: damaged
+      chance: 0.2
+      cooldown: 200
+      targeter: target
+      mechanics:
+        - type: particle
+          particle: portal
+          count: 50
+          spread: 0.6
+          targeter: self
+        - type: sound
+          sound: entity.enderman.teleport
+          targeter: self
+        - type: teleport
+          behind: 3
+
+    # Fase "ira": invoca 3 vex
+    - name: invocacion
+      trigger: phase
+      phase: ira
+      targeter: self
+      mechanics:
+        - type: message
+          text: '<#D7B8FF>¡Servidores, a mí!'
+          targeter: nearby
+          radius: 30
+        - type: summon
+          entity: vex
+          amount: 3
+          spread: 3
+
+    # Efecto al aparecer y al morir
+    - name: aparicion
+      trigger: spawn
+      targeter: self
+      mechanics:
+        - type: particle
+          particle: witch
+          count: 100
+          spread: 1.5
+        - type: sound
+          sound: entity.evoker.prepare_summon
+    - name: ocaso
+      trigger: death
+      targeter: self
+      mechanics:
+        - type: lightning
+        - type: particle
+          particle: end_rod
+          count: 120
+          spread: 1.5
+
+  drops:
+    - material: AMETHYST_SHARD
+      amount: 4-8
+    - material: EXPERIENCE_BOTTLE
+      amount: 3-6
+      chance: 0.7
+    - material: ENCHANTED_BOOK
+      chance: 0.3
+      name: '<gradient:#B57CFF:#D7B8FF>Grimorio del Mago Oscuro'
+      lore:
+        - '<gray>Arrancado de las manos del %boss%'
+  xp: 400
+
+  death-message:
+    - '<#B57CFF> <st>  </st>ʚ %boss% <white>ha caído. Golpe final: <#D7B8FF>%killer%'
+    - '<white>   1. <#FFD85A>%top1% <gray>(%top1_damage%)  <white>2. <#FFD85A>%top2% <gray>(%top2_damage%)  <white>3. <#FFD85A>%top3% <gray>(%top3_damage%)'
+
+
+# ═════════════════════════════════════════════════════════════
+#  ASESINO DE LAS SOMBRAS · rápido, aparece a tu espalda
+#  Modelo: lr_assassin (idle_aggro, walk_aggro, attack_1, attack_2,
+#                       projectile_1, death)
+# ═════════════════════════════════════════════════════════════
+asesino_sombras:
+  display-name: '<gradient:#68AFFF:#99C9FF:#68AFFF><b>Asesino de las Sombras</b></gradient>'
+  model: lr_assassin
+  model-scale: 1.0
+  hitbox-scale: 1.1          # el modelo mide ~2.1 bloques
+  entity: vindicator
+  health: 320
+  damage: 8
+  armor: 2
+  speed: 0.36
+  follow-range: 40
+  knockback-resistance: 0.2
+  leash: 50
+  immune: [FALL, DROWNING, SUFFOCATION]
+
+  bossbar:
+    text: '%boss% <gray>• <white>%health%<gray>/%max_health% ❤ <dark_gray>[%phase%]'
+    color: BLUE
+    style: NOTCHED_6
+    range: 48
+
+  hologram:
+    - '%boss%'
+    - '<#68AFFF>❤ <white>%health%<gray>/%max_health%'
+
+  animations:
+    idle: idle_aggro
+    walk: walk_aggro
+    attack: attack_1
+    death: death
+
+  spawn-message:
+    - '<#68AFFF> <st>  </st>ʚ <white>Algo se mueve entre las sombras de <#99C9FF>%x% %y% %z%<white>...'
+
+  phases:
+    - name: sed_de_sangre
+      health-below: 50
+      damage: 11
+      speed: 0.42
+      animation: attack_2
+      message:
+        - '<#68AFFF> <st>  </st>ʚ %boss% <white>se ha cansado de jugar.'
+
+  skills:
+    # Aparece detrás de un jugador al azar y lo apuñala
+    - name: emboscada
+      trigger: timer
+      interval: 130
+      targeter: random
+      radius: 18
+      mechanics:
+        - type: particle
+          particle: large_smoke
+          count: 40
+          spread: 0.6
+          targeter: self
+        - type: sound
+          sound: entity.enderman.teleport
+          targeter: self
+        - type: teleport
+          behind: 1.6
+        - type: animation
+          name: attack_2
+        - type: delay
+          ticks: 6
+        - type: damage
+          amount: 7
+        - type: potion
+          effect: blindness
+          duration: 50
+
+    # Cuchillas lanzadas (una al principio, tres en sed de sangre)
+    - name: cuchillas
+      trigger: timer
+      interval: 90
+      phases: [inicio]
+      targeter: target
+      mechanics:
+        - type: animation
+          name: projectile_1
+        - type: delay
+          ticks: 8
+        - type: shoot
+          projectile: arrow
+          speed: 2.0
+          damage: 5
+        - type: sound
+          sound: entity.arrow.shoot
+          targeter: self
+    - name: lluvia-de-cuchillas
+      trigger: timer
+      interval: 70
+      phases: [sed_de_sangre]
+      targeter: target
+      mechanics:
+        - type: animation
+          name: projectile_1
+        - type: delay
+          ticks: 8
+        - type: shoot
+          projectile: arrow
+          speed: 2.2
+          damage: 5
+        - type: delay
+          ticks: 4
+        - type: shoot
+          projectile: arrow
+          speed: 2.2
+          damage: 5
+        - type: delay
+          ticks: 4
+        - type: shoot
+          projectile: arrow
+          speed: 2.2
+          damage: 5
+
+    # Golpe envenenado
+    - name: veneno
+      trigger: attack
+      chance: 0.35
+      cooldown: 60
+      targeter: target
+      mechanics:
+        - type: animation
+          name: attack_2
+        - type: potion
+          effect: poison
+          duration: 100
+
+    # Se escabulle al recibir daño
+    - name: evasion
+      trigger: damaged
+      chance: 0.25
+      cooldown: 160
+      targeter: self
+      mechanics:
+        - type: particle
+          particle: smoke
+          count: 40
+          spread: 0.5
+        - type: sound
+          sound: entity.enderman.teleport
+        - type: potion
+          effect: speed
+          duration: 60
+          level: 3
+
+    - name: rugido-de-sangre
+      trigger: phase
+      phase: sed_de_sangre
+      targeter: self
+      mechanics:
+        - type: particle
+          particle: soul_fire_flame
+          count: 80
+          spread: 1.0
+        - type: sound
+          sound: entity.wither.ambient
+          volume: 0.7
+
+  drops:
+    - material: ENDER_PEARL
+      amount: 2-4
+    - material: DIAMOND
+      amount: 1-2
+      chance: 0.25
+    - material: IRON_SWORD
+      chance: 0.35
+      name: '<gradient:#68AFFF:#99C9FF>Daga de las Sombras'
+      lore:
+        - '<gray>Pertenecía al %boss%'
+  xp: 250
+
+  death-message:
+    - '<#68AFFF> <st>  </st>ʚ %boss% <white>ha caído. Golpe final: <#99C9FF>%killer%'
+    - '<white>   1. <#FFD85A>%top1% <gray>(%top1_damage%)  <white>2. <#FFD85A>%top2% <gray>(%top2_damage%)  <white>3. <#FFD85A>%top3% <gray>(%top3_damage%)'
+
+
+# ═════════════════════════════════════════════════════════════
+#  CENTURIÓN IMPERIAL · tanque lento que aplasta
+#  Modelo: roman_soldier (combat_idle, combat_walk, attack1, attack2, death)
+# ═════════════════════════════════════════════════════════════
+centurion:
+  display-name: '<gradient:#FFBB32:#FFD85A:#FFBB32><b>Centurión Imperial</b></gradient>'
+  model: roman_soldier
+  model-scale: 1.2
+  hitbox-scale: 1.75         # 46 px * 1.2 = ~3.4 bloques
+  entity: husk
+  health: 900
+  damage: 14
+  armor: 12
+  speed: 0.20
+  follow-range: 36
+  knockback-resistance: 1.0
+  leash: 45
+  immune: [FALL, DROWNING, SUFFOCATION, FIRE, FIRE_TICK, LAVA]
+
+  bossbar:
+    text: '%boss% <gray>• <white>%health%<gray>/%max_health% ❤ <dark_gray>[%phase%]'
+    color: YELLOW
+    style: NOTCHED_12
+    range: 48
+
+  hologram:
+    - '%boss%'
+    - '<#FFBB32>❤ <white>%health%<gray>/%max_health%'
+
+  animations:
+    idle: combat_idle
+    walk: combat_walk
+    attack: attack1
+    death: death
+
+  spawn-message:
+    - '<#FFBB32> <st>  </st>ʚ <white>Las legiones han llegado a <#FFD85A>%x% %y% %z%<white>.'
+
+  phases:
+    - name: furia
+      health-below: 50
+      damage: 18
+      speed: 0.24
+      animation: attack2
+      message:
+        - '<#FFBB32> <st>  </st>ʚ %boss%<white>: <#FFD85A>"¡Por Roma!"'
+    - name: ultimo_aliento
+      health-below: 15
+      damage: 24
+      speed: 0.28
+      message:
+        - '<#FFBB32> <st>  </st>ʚ %boss%<white>: <#FFD85A>"Un legionario nunca cae..."'
+
+  skills:
+    # Golpe de escudo: empuja y ralentiza
+    - name: golpe-de-escudo
+      trigger: attack
+      chance: 0.3
+      cooldown: 100
+      targeter: target
+      mechanics:
+        - type: animation
+          name: attack2
+        - type: sound
+          sound: item.shield.block
+          targeter: self
+        - type: knockback
+          strength: 2.2
+          up: 0.5
+        - type: potion
+          effect: slowness
+          duration: 60
+          level: 2
+
+    # Salto aplastante: salta sobre el objetivo y daña en 4 bloques al caer
+    - name: salto-aplastante
+      trigger: timer
+      interval: 240
+      targeter: target
+      mechanics:
+        - type: animation
+          name: attack2
+        - type: leap
+          strength: 1.5
+          up: 0.9
+        - type: delay
+          ticks: 22
+        - type: particle
+          particle: large_smoke
+          count: 80
+          spread: 2.0
+          targeter: self
+        - type: sound
+          sound: entity.generic.explode
+          targeter: self
+        - type: damage
+          amount: 9
+          targeter: nearby
+          radius: 4
+        - type: knockback
+          strength: 1.6
+          up: 0.6
+          targeter: nearby
+          radius: 4
+
+    # Pilum: jabalina rápida al inicio del combate
+    - name: pilum
+      trigger: timer
+      interval: 150
+      phases: [inicio]
+      targeter: target
+      mechanics:
+        - type: animation
+          name: attack2
+        - type: delay
+          ticks: 6
+        - type: shoot
+          projectile: arrow
+          speed: 2.4
+          damage: 10
+        - type: sound
+          sound: entity.arrow.shoot
+          targeter: self
+
+    # Furia: grito, se fortalece, empuja a todos e invoca refuerzos
+    - name: grito-de-guerra
+      trigger: phase
+      phase: furia
+      targeter: self
+      mechanics:
+        - type: message
+          text: '<#FFD85A>¡Legionarios, formad!'
+          targeter: nearby
+          radius: 30
+        - type: sound
+          sound: entity.ravager.roar
+        - type: particle
+          particle: angry_villager
+          count: 30
+          spread: 1.5
+        - type: potion
+          effect: strength
+          duration: 600
+          level: 2
+        - type: knockback
+          strength: 1.2
+          up: 0.4
+          targeter: nearby
+          radius: 8
+        - type: summon
+          entity: vindicator
+          amount: 2
+          spread: 3
+
+    # Último aliento: recupera un 8 % de vida una sola vez
+    - name: segundo-aire
+      trigger: phase
+      phase: ultimo_aliento
+      targeter: self
+      mechanics:
+        - type: heal
+          percent: 8
+        - type: particle
+          particle: totem_of_undying
+          count: 60
+          spread: 1.2
+        - type: sound
+          sound: item.totem.use
+          volume: 0.7
+
+  drops:
+    - material: IRON_INGOT
+      amount: 6-12
+    - material: GOLD_INGOT
+      amount: 3-6
+    - material: SHIELD
+      chance: 0.4
+      name: '<gradient:#FFBB32:#FFD85A>Escudo del Centurión'
+      lore:
+        - '<gray>Forjado para el %boss%'
+    - material: DIAMOND_CHESTPLATE
+      chance: 0.1
+      name: '<gradient:#FFBB32:#FFD85A>Coraza Imperial'
+  xp: 450
+
+  death-message:
+    - '<#FFBB32> <st>  </st>ʚ %boss% <white>ha caído. Golpe final: <#FFD85A>%killer%'
+    - '<white>   1. <#FFD85A>%top1% <gray>(%top1_damage%)  <white>2. <#FFD85A>%top2% <gray>(%top2_damage%)  <white>3. <#FFD85A>%top3% <gray>(%top3_damage%)'

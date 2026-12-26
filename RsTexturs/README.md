@@ -153,6 +153,18 @@ Los errores del yml no impiden cargar el resto: se avisa en la consola con la ru
 
 El jefe no se hace daño a sí mismo ni a sus esbirros (con explosiones, proyectiles, etc.), no se quema al sol, no se transforma (zombi ahogado, piglin en el overworld) y los slimes no se dividen.
 
+### Jefes incluidos
+
+`examples/jefes.yml` trae tres jefes listos para usar con modelos que ya tienes:
+
+| Jefe | Modelo | Entidad base | Estilo |
+|---|---|---|---|
+| `mago_oscuro` | `wizard-npc` | zombie | 450 ❤. Esferas teledirigidas, rayos sobre jugadores al azar desde el 60 %, pulso que empuja, se teletransporta tras quien le golpea y, al 25 %, invoca 3 vex |
+| `asesino_sombras` | `lr_assassin` | vindicator | 320 ❤, muy rápido. Aparece a la espalda de un jugador y lo apuñala, lanza cuchillas (tres seguidas desde el 50 %), golpe envenenado |
+| `centurion` | `roman_soldier` | husk | 900 ❤, lento y casi sin retroceso. Salto aplastante con daño en área, pilum, golpe de escudo; al 50 % grita, se fortalece e invoca 2 vindicator; al 15 % recupera un 8 % de vida |
+
+Instalación: copia `jefes.yml` a `plugins/RsTexturs/bosses/`, los modelos `wizard-npc.bbmodel`, `lr_assassin.bbmodel` y `roman_soldier.bbmodel` a `plugins/RsTexturs/models/`, haz `/rst boss reload` y, con tu API key de MineSkin, `/rst bake all`. Después, `/rst boss spawn mago_oscuro` o el menú de jefes.
+
 ## Migrar desde RsNpc o hellNaPc
 
 **Desde RsNpc**: quita `RsNpc-*.jar`, pon `RsTexturs-*.jar` y arranca. Si existe `plugins/RsNpc/` y todavía no `plugins/RsTexturs/`, el plugin **copia** los datos (configuración, API key, modelos, NPCs y caché) al arrancar; la carpeta antigua no se toca, bórrala cuando compruebes que todo está bien.
