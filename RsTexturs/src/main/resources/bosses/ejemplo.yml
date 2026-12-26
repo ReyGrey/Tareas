@@ -1,0 +1,194 @@
+# ─────────────────────────────────────────────────────────────
+#  RsTexturs · Jefes de ejemplo
+#  Cada archivo .yml de esta carpeta puede tener varios jefes.
+#  Recarga con /rst boss reload y revisa avisos con /rst boss errors.
+#  Tiempos en ticks (20 ticks = 1 segundo). Textos en MiniMessage.
+#
+#  Marcadores: %boss% %health% %max_health% %health_percent% %phase%
+#              %player% %world% %x% %y% %z%
+#  En death-message además: %killer% %top1% %top1_damage% ... %top3%
+# ─────────────────────────────────────────────────────────────
+
+diablo_infernal:
+  display-name: '<gradient:#FF6262:#FF9D9D:#FF6262><b>Diablo Infernal</b></gradient>'
+  # Modelo de plugins/RsTexturs/models/ (sin .bbmodel). Si no existe, se ve el mob normal.
+  model: diablillo
+  model-scale: 2.0        # tamaño del modelo
+  hitbox-scale: 1.6       # tamaño de la hitbox real (atributo scale del mob)
+  entity: zombie          # mob que pone la IA y la hitbox (invisible si hay modelo)
+  health: 600
+  damage: 9
+  armor: 6
+  speed: 0.26
+  follow-range: 40
+  knockback-resistance: 0.8
+  leash: 40               # si se aleja más de 40 bloques de donde apareció, vuelve
+  immune: [FIRE, FIRE_TICK, LAVA, FALL, DROWNING, SUFFOCATION]
+
+  bossbar:
+    enabled: true
+    text: '%boss% <gray>• <white>%health%<gray>/%max_health% ❤ <dark_gray>[%phase%]'
+    color: RED            # PINK, BLUE, RED, GREEN, YELLOW, PURPLE, WHITE
+    style: NOTCHED_10     # PROGRESS, NOTCHED_6, NOTCHED_10, NOTCHED_12, NOTCHED_20
+    range: 48
+
+  # Líneas sobre el modelo. Usa hologram: [] para no mostrar nada.
+  hologram:
+    - '%boss%'
+    - '<#FF6262>❤ <white>%health%<gray>/%max_health%'
+
+  # Animaciones del .bbmodel que se usan solas.
+  animations:
+    idle: idle
+    walk: walk
+    attack: attack
+    # hurt: hit
+    # death: death
+    # spawn: spawn
+
+  spawn-message:
+    - '<#FF6262> <st>  </st>ʚ <white>¡%boss% <white>ha despertado en <#FF9D9D>%x% %y% %z%<white>!'
+
+  phases:
+    - name: furia
+      health-below: 50
+      speed: 0.32
+      damage: 12
+      message:
+        - '<#FF6262> <st>  </st>ʚ %boss% <white>entra en <#FF6262><b>FURIA</b><white>!'
+    - name: desesperado
+      health-below: 20
+      message:
+        - '<#FF6262> <st>  </st>ʚ %boss% <white>está desesperado...'
+
+  skills:
+    # Bola de fuego cada 5 s al objetivo
+    - name: bola-de-fuego
+      trigger: timer
+      interval: 100
+      targeter: target
+      mechanics:
+        - type: animation
+          name: attack
+        - type: delay
+          ticks: 8
+        - type: shoot
+          projectile: small_fireball
+          speed: 1.4
+          damage: 6
+        - type: sound
+          sound: entity.blaze.shoot
+
+    # Onda de fuego en fase furia: daña y empuja a todos en 6 bloques
+    - name: onda-de-fuego
+      trigger: timer
+      interval: 160
+      phases: [furia, desesperado]
+      targeter: nearby
+      radius: 6
+      mechanics:
+        - type: particle
+          particle: flame
+          count: 80
+          spread: 2.5
+          targeter: self
+        - type: sound
+          sound: entity.generic.explode
+          targeter: self
+        - type: damage
+          amount: 7
+        - type: knockback
+          strength: 1.4
+          up: 0.5
+        - type: ignite
+          ticks: 60
+
+    # Al recibir golpes, a veces salta hacia quien le pegó
+    - name: salto
+      trigger: damaged
+      chance: 0.2
+      cooldown: 100
+      targeter: target
+      mechanics:
+        - type: leap
+          strength: 1.2
+          up: 0.7
+
+    # Al entrar en "desesperado" invoca esbirros
+    - name: esbirros
+      trigger: phase
+      phase: desesperado
+      targeter: self
+      mechanics:
+        - type: summon
+          entity: blaze
+          amount: 3
+          spread: 3
+        - type: message
+          text: '<#FF9D9D>¡Venid a mí, hijos del fuego!'
+          targeter: nearby
+          radius: 30
+
+  drops:
+    - material: NETHERITE_SCRAP
+      amount: 1-3
+      chance: 0.6
+    - material: BLAZE_ROD
+      amount: 4-8
+      name: '<#FF9A3C>Vara infernal'
+      lore:
+        - '<gray>Arrancada al %boss%'
+    # Los comandos se ejecutan desde la consola. to: killer, top (más daño) o all (todos los que le hicieron daño)
+    # - command: 'eco give %player% 500'
+    #   to: top
+  xp: 500
+
+  death-message:
+    - '<#FF6262> <st>  </st>ʚ %boss% <white>ha caído. Golpe final: <#FF9D9D>%killer%'
+    - '<white>   1. <#FFD85A>%top1% <gray>(%top1_damage%)  <white>2. <#FFD85A>%top2% <gray>(%top2_damage%)  <white>3. <#FFD85A>%top3% <gray>(%top3_damage%)'
+
+
+# Jefe sin modelo: se ve como un wither skeleton con su nombre encima.
+caballero_oscuro:
+  display-name: '<gradient:#B57CFF:#D7B8FF:#B57CFF><b>Caballero Oscuro</b></gradient>'
+  entity: wither_skeleton
+  health: 300
+  damage: 8
+  armor: 10
+  speed: 0.28
+  hitbox-scale: 1.3
+  bossbar:
+    color: PURPLE
+  skills:
+    - name: oscuridad
+      trigger: attack
+      chance: 0.35
+      targeter: target
+      mechanics:
+        - type: potion
+          effect: darkness
+          duration: 80
+        - type: potion
+          effect: wither
+          duration: 60
+          level: 2
+    - name: teletransporte
+      trigger: timer
+      interval: 200
+      targeter: random
+      radius: 20
+      mechanics:
+        - type: particle
+          particle: portal
+          count: 60
+          targeter: self
+        - type: teleport
+          behind: 2
+        - type: sound
+          sound: entity.enderman.teleport
+  drops:
+    - material: WITHER_SKELETON_SKULL
+      chance: 0.25
+    - material: COAL
+      amount: 3-6
+  xp: 150
